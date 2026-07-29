@@ -21,6 +21,7 @@ tokendatabricks/
 
 # ── Claude Code: config pessoal não vai pro repo (a compartilhada, sim) ──
 .claude/settings.local.json
+.claude/*.lock
 
 # ── SO / editores ─────────────────────────────────────────────
 .DS_Store
