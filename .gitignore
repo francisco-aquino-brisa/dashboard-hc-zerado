@@ -1,0 +1,29 @@
+# ── Dependências ──────────────────────────────────────────────
+node_modules/
+
+# ── Build / artefatos (o Databricks Apps reconstrói no deploy) ──
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# ── Variáveis de ambiente / segredos ──────────────────────────
+# Ignora .env, .env.local, .env.production, etc. Mantém só o template.
+.env*
+!.env.example
+
+# ── Cache local do Databricks (sync snapshots / OAuth) ────────
+.databricks/
+.databricks-oauth-cache.json
+
+# ── Backend legado (removido; guarda contra recriar com segredo) ──
+tokendatabricks/
+
+# ── Claude Code: config pessoal não vai pro repo (a compartilhada, sim) ──
+.claude/settings.local.json
+
+# ── SO / editores ─────────────────────────────────────────────
+.DS_Store
+*.log
+*.swp
+.idea/

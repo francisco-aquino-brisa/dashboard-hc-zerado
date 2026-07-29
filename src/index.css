@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f1f5f9; /* slate-100 */
+  color: #0f172a; /* high contrast deep charcoal slate */
+}
+
+/* Custom scrollbars for clean dashboards */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Custom tooltip popups styling */
+.custom-tooltip-shadow {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.1), 0 2px 8px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* 
+  Escalonamento Proporcional Inteligente para Apresentação em TVs e Monitores Grandes
+  Como o Tailwind v4/v3 calcula paddings, margens e textos em 'rem' (relativo ao font-size raiz),
+  aumentar sutilmente o font-size do <html> em telas maiores escala todo o painel automaticamente,
+  mantendo simetria perfeita em TVs e projetores sem prejudicar a densidade de notebooks!
+*/
+@media (min-width: 1750px) {
+  html {
+    font-size: 17px; /* Aumento sutil de ~6% para monitores de 24" a 27" */
+  }
+}
+
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px; /* Aumento de ~12% - Perfeito para TVs Full HD de parede e apresentações */
+  }
+}
+
+@media (min-width: 2500px) {
+  html {
+    font-size: 20px; /* Aumento de ~25% - Otimizado para TVs de alta resolução (4K) e grandes projetores */
+  }
+}
+

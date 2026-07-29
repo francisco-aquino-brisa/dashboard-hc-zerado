@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(NODE_ENV=development node ./node_modules/tsx/dist/cli.mjs server.ts)",
+      "Bash(node -e \"const n=require\\('net'\\);const s=n.createServer\\(\\);s.once\\('error',e=>{console.log\\('3000 ERR',e.code\\);process.exit\\(0\\)}\\);s.listen\\(3000,'0.0.0.0',\\(\\)=>{console.log\\('3000 FREE'\\);s.close\\(\\)}\\)\")",
+      "Bash(PORT=3100 NODE_ENV=development node ./node_modules/tsx/dist/cli.mjs server.ts)",
+      "Bash(curl -s http://localhost:3100/)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3100/src/main.tsx)",
+      "Bash(curl -s http://localhost:3100/api/status)",
+      "Bash(curl -s http://localhost:3100/api/dados)",
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --disable-gpu --no-sandbox --hide-scrollbars --window-size=1440,900 --virtual-time-budget=8000 --screenshot=/private/tmp/claude-501/-Users-franciscopessoa-Downloads-dashboard-zero-venda/a143b7b1-588a-4e97-99cd-1e2c181fb47a/scratchpad/app.png http://localhost:3100/)",
+      "Bash(awk -F= '/^[A-Za-z]/ { *)",
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --disable-gpu --no-sandbox --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=30000 --screenshot=/private/tmp/claude-501/-Users-franciscopessoa-Downloads-dashboard-zero-venda/a143b7b1-588a-4e97-99cd-1e2c181fb47a/scratchpad/app_data.png http://localhost:3100/)"
+    ]
+  }
+}

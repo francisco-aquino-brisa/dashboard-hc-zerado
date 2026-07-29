@@ -1,0 +1,6 @@
+{
+  "name": "Dashboard Executivo HC e Zero Vendas",
+  "description": "Dashboard para acompanhamento de performance, comparativo de meta x resultado da hierarquia, ociosidade e People Analytics",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

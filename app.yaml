@@ -1,0 +1,24 @@
+# Manifesto do Databricks Apps.
+#
+# No deploy, o Databricks Apps roda `npm install` + `npm run build` no código
+# sincronizado (vite build -> dist/ + esbuild -> dist/server.cjs) e então executa
+# o `command` abaixo. O servidor lê a porta de DATABRICKS_APP_PORT (ver server.ts).
+#
+# O runtime injeta automaticamente as credenciais do service principal do app
+# (DATABRICKS_HOST / DATABRICKS_CLIENT_ID / DATABRICKS_CLIENT_SECRET), consumidas
+# por databricksService.ts — NÃO defina essas aqui.
+command:
+  - "node"
+  - "dist/server.cjs"
+
+env:
+  # SQL Warehouse vindo do resource amarrado ao app (Resource key "sql-warehouse").
+  # O id é injetado aqui e o app monta o HTTP path a partir dele — é o que autoriza
+  # o token OAuth do app no warehouse.
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  # Localização das tabelas (sobrescrevível sem mexer no código).
+  - name: DATABRICKS_CATALOG
+    value: gdb_brisanet_comunidade_dev
+  - name: DATABRICKS_SCHEMA
+    value: projeto_brisa_performance
