@@ -46,9 +46,19 @@ export async function executarQuery(queryText: string, parameters?: any): Promis
   } else if (token) {
     // PAT — fallback local/legado.
     connectionOptions = { host, path: pathUrl, authType: 'access-token', token };
+  } else if (process.env.DATABRICKS_AUTH === 'oauth-u2m') {
+    // U2M — login pelo navegador, como o usuário. SÓ DEV LOCAL (token cacheado em
+    // .databricks-oauth-cache.json). Em produção nunca cai aqui: o Apps injeta M2M.
+    const { FilePersistence } = await import('./databricks-oauth-cache');
+    connectionOptions = {
+      host,
+      path: pathUrl,
+      authType: 'databricks-oauth',
+      persistence: new FilePersistence(),
+    };
   } else {
     throw new Error(
-      'Credenciais do Databricks ausentes: defina DATABRICKS_CLIENT_ID/DATABRICKS_CLIENT_SECRET (OAuth M2M) ou DATABRICKS_TOKEN (PAT).',
+      'Credenciais do Databricks ausentes: defina DATABRICKS_CLIENT_ID/DATABRICKS_CLIENT_SECRET (OAuth M2M), DATABRICKS_TOKEN (PAT), ou DATABRICKS_AUTH=oauth-u2m (login local pelo navegador).',
     );
   }
 

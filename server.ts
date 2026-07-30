@@ -53,7 +53,7 @@ async function startServer() {
   // LEITURA DOS DADOS (HC Zero Venda)
   app.get('/api/dados', async (req, res) => {
     try {
-      const query = `SELECT * FROM ${VIEW_DADOS}`;
+      const query = `SELECT * FROM ${VIEW_DADOS} LIMIT 100`;
 
       const dados = await executarQuery(query);
 
@@ -163,7 +163,7 @@ async function startServer() {
     try {
       const { status } = req.query;
 
-      let query = `SELECT * FROM ${TABELA_JUSTIFICATIVAS}`;
+      let query = `SELECT * FROM ${TABELA_JUSTIFICATIVAS} LIMIT 100`;
       let parametros: any = null;
 
       if (status) {

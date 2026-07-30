@@ -6,12 +6,32 @@ Roda em **Databricks Apps**. UI em pt-BR; código em pt-BR/EN misto.
 
 ## Stack e arquitetura
 
-- **Vite + React 19 + Tailwind v4** (frontend, `src/`) + **Express** (backend, `server.ts`)
+- **Vite + React 19 + Tailwind v4** (frontend, `src/`) + **Express** (backend, `server/`)
   num **único processo Node**. O mesmo servidor serve a API (`/api/*`) e o build estático do
   frontend na **mesma porta/origem** → chamadas de API são sempre **relativas** (`/api/...`).
-- Build: `npm run build` = `vite build` (→ `dist/`) + `esbuild server.ts` (→ `dist/server.cjs`).
+- Build: `npm run build` = `vite build` (→ `dist/`) + `esbuild server/index.ts` (→ `dist/server.cjs`).
 - Produção: `node dist/server.cjs`. A porta vem de `DATABRICKS_APP_PORT` (fallback `PORT`, 3400).
-- Dados do Databricks via `@databricks/sql` (`databricksService.ts`).
+- Dados do Databricks via `@databricks/sql` (`server/infra/databricks.ts`).
+
+### Arquitetura do backend (`server/`) — camadas
+
+O `server.ts` monolítico foi quebrado em camadas (entrypoint = `server/index.ts`):
+
+- `index.ts` → carrega `.env` e sobe o `app.listen`.
+- `app.ts` → monta o Express: middlewares → rotas `/api` → frontend → **errorHandler** (por último).
+- `config/env.ts` → catálogo/schema/**tabelas**/porta.
+- `infra/databricks.ts` → `executarQuery` (driver `@databricks/sql`).
+- `routes/` → só bind HTTP (usam `asyncHandler` para propagar throws async).
+- `controllers/` → extraem/validam o request e repassam ao service.
+- `services/` → regra de negócio (ex.: status válido) e orquestração.
+- `actions/` → queries Databricks (SQL + `namedParameters`).
+- `errors/AppError.ts` → exceções customizadas (`AppError`, `BadRequestError`, `NotFoundError`).
+- `middlewares/errorHandler.ts` → **middleware global de exceções**.
+
+**Regra de erros:** não retornar `res.status(...).json(...)` de erro direto no handler. **Lançar**
+uma exceção — `BadRequestError`/`NotFoundError`/`AppError` (status próprio) — que o `errorHandler`
+traduz para `{ erro: mensagem }`. Qualquer exceção que **não** seja `AppError` → default
+**500 "Erro interno no servidor."** (mensagem interna vai só pro log, não pro cliente).
 
 ## Rodar localmente
 
@@ -43,7 +63,7 @@ App no ar: `https://dashboard-zero-venda-8750051390891125.gcp.databricksapps.com
 - **No Apps:** o runtime injeta `DATABRICKS_HOST` / `DATABRICKS_CLIENT_ID` / `DATABRICKS_CLIENT_SECRET`
   (service principal do app). **Não** definir isso no `app.yaml`.
 - O warehouse vem do **resource key `sql-warehouse`** (amarrado ao app) → injeta `DATABRICKS_WAREHOUSE_ID`,
-  e `databricksService.ts` monta o path `/sql/1.0/warehouses/${id}`.
+  e `server/infra/databricks.ts` monta o path `/sql/1.0/warehouses/${id}`.
 - `useCloudFetch:false` é obrigatório no Apps (os links de download vêm como `http://` e o driver rejeita).
 - **O service principal precisa de `SELECT` + `MODIFY`** nas tabelas (o app grava — MERGE/UPDATE), além de
   `USE CATALOG`/`USE SCHEMA` e `CAN USE` no warehouse.
@@ -75,7 +95,8 @@ frontend recarregar ao mudar o período. O único ponto que exige >1 mês é o g
   **vazio** (um valor é "assado" no bundle pelo vite build e quebra em produção).
 - Filtros ficam em `filters` (inclui `dataInicial`/`dataFinal`); hoje o corte de data é client-side
   (`src/utils/filterEngine.ts`).
-- `GET /api/debug/env` é **temporário** (diagnóstico de env no Apps) — remover antes de finalizar.
+- `GET /api/debug/env` é **temporário** (diagnóstico de env no Apps) — remover antes de finalizar
+  (`server/controllers/health.controller.ts` + `server/routes/health.routes.ts`).
 - SQL sempre **parametrizado** (`:param` via `namedParameters`), nunca interpolação de string.
 - Telas: `TelaDesempenho`, `TelaAnalise`, `TelaMatrizGerencial`, `TelaJustificativaHC`,
   `TelaLeituraJustificativas` (abas em `App.tsx`, labels em `SidebarNavigation.tsx`).
